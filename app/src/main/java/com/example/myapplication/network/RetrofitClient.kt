@@ -7,12 +7,14 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
-    // TODO: Move base URL to Azure once deployed
-    private const val BASE_URL = "http://your.api.base.url/"
+    // FastAPI Backend - Update with your local IP address
+    // For physical device on same WiFi: http://YOUR_LOCAL_IP:8000/
+    // For Android emulator: http://10.0.2.2:8000/
+    private const val BASE_URL = "http://10.0.2.2:8000/"
     
-    // Demo/test credentials for development
-    const val DEMO_EMAIL = "demo@sensesafe.app"
-    const val DEMO_PASSWORD = "demo123"
+    // Default admin credentials (change in production)
+    const val DEMO_EMAIL = "admin@sensesafe.com"
+    const val DEMO_PASSWORD = "admin123"
     const val DEMO_TOKEN = "demo_token_for_testing_only"
 
     val instance: ApiService by lazy {
