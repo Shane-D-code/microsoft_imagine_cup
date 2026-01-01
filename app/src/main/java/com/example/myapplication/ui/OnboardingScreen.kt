@@ -1,5 +1,6 @@
 package com.example.myapplication.ui
 
+import android.app.Application
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -20,8 +21,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.ViewModelFactory
 import com.example.myapplication.accessibility.AccessibilityManager
@@ -30,12 +29,12 @@ import com.example.myapplication.viewmodel.OnboardingViewModel
 
 @Composable
 fun OnboardingScreen(
-    viewModel: OnboardingViewModel = viewModel(
-        factory = ViewModelFactory(LocalContext.current.applicationContext)
-    ),
     onOnboardingComplete: () -> Unit,
     accessibilityManager: AccessibilityManager? = null
 ) {
+    val viewModel: OnboardingViewModel = viewModel(
+        factory = ViewModelFactory(LocalContext.current.applicationContext as Application)
+    )
     var selectedAbilityType by remember { mutableStateOf(AbilityType.NORMAL) }
     var selectedLanguage by remember { mutableStateOf("English") }
     var currentStep by remember { mutableStateOf(0) }
@@ -84,8 +83,8 @@ fun OnboardingScreen(
         ) {
             Icon(
                 imageVector = when (currentStep) {
-                    0 -> Icons.Default.Accessibility
-                    else -> Icons.Default.Language
+                    0 -> Accessibility
+                    else -> Language
                 },
                 contentDescription = null,
                 modifier = Modifier.size(50.dp),
@@ -127,7 +126,7 @@ fun OnboardingScreen(
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                AbilityType.values().forEach { abilityType ->
+                AbilityType.entries.forEach { abilityType ->
                     AbilityTypeCard(
                         abilityType = abilityType,
                         isSelected = selectedAbilityType == abilityType,
@@ -174,7 +173,7 @@ fun OnboardingScreen(
                     },
                     modifier = Modifier.weight(1f)
                 ) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = null)
+                    Icon(ArrowBack, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Back")
                 }
@@ -204,7 +203,7 @@ fun OnboardingScreen(
                 )
                 if (currentStep < 1) {
                     Spacer(modifier = Modifier.width(8.dp))
-                    Icon(Icons.Default.ArrowForward, contentDescription = null)
+                    Icon(ArrowForward, contentDescription = null)
                 }
             }
         }
@@ -283,7 +282,7 @@ fun AbilityTypeCard(
             }
             if (isSelected) {
                 Icon(
-                    imageVector = Icons.Default.CheckCircle,
+                    imageVector = CheckCircle,
                     contentDescription = "Selected",
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -319,7 +318,7 @@ fun LanguageCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = Icons.Default.Language,
+                imageVector = Language,
                 contentDescription = null,
                 tint = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
                 else MaterialTheme.colorScheme.onSurfaceVariant
@@ -333,7 +332,7 @@ fun LanguageCard(
             )
             if (isSelected) {
                 Icon(
-                    imageVector = Icons.Default.Check,
+                    imageVector = Check,
                     contentDescription = "Selected",
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -344,13 +343,13 @@ fun LanguageCard(
 
 private fun getAbilityIcon(abilityType: AbilityType): ImageVector {
     return when (abilityType) {
-        AbilityType.NORMAL -> Icons.Default.Person
-        AbilityType.BLIND -> Icons.Default.VisibilityOff
-        AbilityType.LOW_VISION -> Icons.Default.RemoveRedEye
-        AbilityType.DEAF -> Icons.Default.VolumeOff
-        AbilityType.HARD_OF_HEARING -> Icons.Default.VolumeUp
-        AbilityType.NON_VERBAL -> Icons.Default.MicOff
-        AbilityType.ELDERLY -> Icons.Default.AccessibleForward
+        AbilityType.NORMAL -> Person
+        AbilityType.BLIND -> VisibilityOff
+        AbilityType.LOW_VISION -> RemoveRedEye
+        AbilityType.DEAF -> VolumeOff
+        AbilityType.HARD_OF_HEARING -> VolumeUp
+        AbilityType.NON_VERBAL -> MicOff
+        AbilityType.ELDERLY -> AccessibleForward
     }
 }
 

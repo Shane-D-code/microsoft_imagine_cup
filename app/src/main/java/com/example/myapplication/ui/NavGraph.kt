@@ -29,21 +29,34 @@ fun NavGraph(
     val navController = rememberNavController()
     NavHost(navController = navController, startDestination = startDestination) {
         composable("onboarding") {
+            val context = LocalContext.current
             OnboardingScreen(
                 onOnboardingComplete = {
                     // Navigate directly to MainActivity after onboarding
-                    val context = androidx.compose.ui.platform.LocalContext.current
-                    val intent = Intent(context, MainActivity::class.java)
+                    val intent = Intent(context, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    }
                     context.startActivity(intent)
                 }
             )
         }
-        composable("main") { MainScreen(sosViewModel, alertViewModel, onNavigateToTimeline = { navController.navigate("timeline") }) }
+        composable("main") {
+            MainScreen(
+                sosViewModel = sosViewModel,
+                alertViewModel = alertViewModel,
+                onNavigateToTimeline = { navController.navigate("timeline") },
+                onNavigateToScanArea = { navController.navigate("camera") },
+                onNavigateToTrackLocation = { navController.navigate("location") },
+                onNavigateToReportIncident = { navController.navigate("report_incident") }
+            )
+        }
         composable("alert") { AlertScreen(Alert("", ""), AbilityType.NORMAL) }
         composable("guidance") { GuidanceScreen() }
         composable("sos") { SOSScreen() }
         composable("status") { StatusScreen() }
         composable("report_incident") { ReportIncidentScreen() }
         composable("timeline") { MyIncidentTimelineScreen(incidentViewModel) }
+        composable("camera") { CameraScreen() }
+        composable("location") { LocationScreen() }
     }
 }

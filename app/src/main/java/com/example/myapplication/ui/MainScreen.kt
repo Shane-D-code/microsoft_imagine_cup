@@ -1,6 +1,5 @@
 package com.example.myapplication.ui
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -8,14 +7,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CameraAlt
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.HourglassEmpty
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.Notifications
@@ -23,7 +24,6 @@ import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -40,11 +40,15 @@ import com.example.myapplication.viewmodel.AlertViewModel
 import com.example.myapplication.viewmodel.SOSState
 import com.example.myapplication.viewmodel.SOSViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     sosViewModel: SOSViewModel,
     alertViewModel: AlertViewModel,
     onNavigateToTimeline: () -> Unit,
+    onNavigateToScanArea: () -> Unit,
+    onNavigateToTrackLocation: () -> Unit,
+    onNavigateToReportIncident: () -> Unit,
     accessibilityManager: AccessibilityManager? = null
 ) {
     val sosState by sosViewModel.sosState.collectAsState()
@@ -73,7 +77,7 @@ fun MainScreen(
                 ),
                 actions = {
                     IconButton(onClick = { /* Open settings */ }) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings")
+                        Icon(Settings, contentDescription = "Settings")
                     }
                 }
             )
@@ -89,7 +93,7 @@ fun MainScreen(
                 contentColor = MaterialTheme.colorScheme.onError,
                 icon = {
                     Icon(
-                        imageVector = Icons.Default.Warning,
+                        imageVector = Warning,
                         contentDescription = null,
                         modifier = Modifier.size(28.dp)
                     )
@@ -105,6 +109,7 @@ fun MainScreen(
             )
         }
     ) { paddingValues ->
+        val currentSosState = sosState
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -128,19 +133,20 @@ fun MainScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 QuickActionCard(
-                    icon = Icons.Default.CameraAlt,
+                    icon = CameraAlt,
                     title = "Scan Area",
                     description = "Detect exits & hazards",
                     onClick = { 
                         accessibilityManager?.vibrate(AccessibilityManager.PATTERN_CONFIRM)
                         accessibilityManager?.speak("Scanning surroundings")
+                        onNavigateToScanArea()
                     },
                     modifier = Modifier.weight(1f),
                     backgroundColor = MaterialTheme.colorScheme.secondaryContainer
                 )
 
                 QuickActionCard(
-                    icon = Icons.Default.RecordVoiceOver,
+                    icon = RecordVoiceOver,
                     title = "Voice Command",
                     description = "Speak for help",
                     onClick = { 
@@ -167,7 +173,7 @@ fun MainScreen(
             StatusCard(
                 title = "Active Alerts",
                 status = if (alertViewModel.hasActiveAlert()) "Alert Active" else "No Active Alerts",
-                icon = if (alertViewModel.hasActiveAlert()) Icons.Default.Notifications else Icons.Default.CheckCircle,
+                icon = if (alertViewModel.hasActiveAlert()) Notifications else CheckCircle,
                 statusColor = if (alertViewModel.hasActiveAlert()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             )
 
@@ -175,19 +181,19 @@ fun MainScreen(
 
             StatusCard(
                 title = "SOS Status",
-                status = when (sosState) {
+                status = when (currentSosState) {
                     is SOSState.Idle -> "Ready"
                     is SOSState.Loading -> "Sending..."
                     is SOSState.Success -> "Sent"
                     is SOSState.Error -> "Failed"
                 },
-                icon = when (sosState) {
-                    is SOSState.Idle -> Icons.Default.Shield
-                    is SOSState.Loading -> Icons.Default.HourglassEmpty
-                    is SOSState.Success -> Icons.Default.CheckCircle
-                    is SOSState.Error -> Icons.Default.Error
+                icon = when (currentSosState) {
+                    is SOSState.Idle -> Shield
+                    is SOSState.Loading -> HourglassEmpty
+                    is SOSState.Success -> CheckCircle
+                    is SOSState.Error -> Error
                 },
-                statusColor = when (sosState) {
+                statusColor = when (currentSosState) {
                     is SOSState.Error -> MaterialTheme.colorScheme.error
                     is SOSState.Success -> MaterialTheme.colorScheme.primary
                     else -> MaterialTheme.colorScheme.tertiary
@@ -207,7 +213,7 @@ fun MainScreen(
             )
 
             FeatureCard(
-                icon = Icons.Default.List,
+                icon = List,
                 title = "Incident Timeline",
                 description = "View your reported incidents",
                 onClick = {
@@ -220,24 +226,26 @@ fun MainScreen(
             Spacer(modifier = Modifier.height(12.dp))
 
             FeatureCard(
-                icon = Icons.Default.Description,
+                icon = Description,
                 title = "Report Incident",
                 description = "Report a new incident",
                 onClick = {
                     accessibilityManager?.vibrate(AccessibilityManager.PATTERN_CONFIRM)
                     accessibilityManager?.speak("Opening incident report")
+                    onNavigateToReportIncident()
                 }
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             FeatureCard(
-                icon = Icons.Default.LocationOn,
+                icon = LocationOn,
                 title = "Track Location",
                 description = "Share your location with responders",
                 onClick = {
                     accessibilityManager?.vibrate(AccessibilityManager.PATTERN_CONFIRM)
                     accessibilityManager?.speak("Location tracking enabled")
+                    onNavigateToTrackLocation()
                 }
             )
 
@@ -253,7 +261,7 @@ fun MainScreen(
                     contentColor = MaterialTheme.colorScheme.error
                 )
             ) {
-                Icon(Icons.Default.BugReport, contentDescription = null)
+                Icon(BugReport, contentDescription = null)
                 Spacer(modifier = Modifier.width(8.dp))
                 Text("Test Alert (Dev)")
             }
@@ -266,7 +274,7 @@ fun MainScreen(
             onDismissRequest = { showSosDialog = false },
             icon = {
                 Icon(
-                    Icons.Default.Warning,
+                    Warning,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.error,
                     modifier = Modifier.size(48.dp)
@@ -290,7 +298,7 @@ fun MainScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    SOSStatus.values().forEach { status ->
+                    SOSStatus.entries.forEach { status ->
                         Button(
                             onClick = {
                                 accessibilityManager?.vibrate(AccessibilityManager.PATTERN_SOS)
@@ -329,7 +337,8 @@ fun MainScreen(
 
     // Confirmation Dialog
     if (showConfirmationDialog) {
-        when (sosState) {
+        val currentSosState = sosState
+        when (currentSosState) {
             is SOSState.Loading -> {
                 AlertDialog(
                     onDismissRequest = { showConfirmationDialog = false },
@@ -352,7 +361,7 @@ fun MainScreen(
                     onDismissRequest = { showConfirmationDialog = false },
                     icon = {
                         Icon(
-                            Icons.Default.CheckCircle,
+                            CheckCircle,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(48.dp)
@@ -364,7 +373,7 @@ fun MainScreen(
                             Text("Your SOS has been sent to emergency responders.")
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "SOS ID: ${(sosState as SOSState.Success).sosId}",
+                                text = "SOS ID: ${currentSosState.sosId}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -385,14 +394,14 @@ fun MainScreen(
                     onDismissRequest = { showConfirmationDialog = false },
                     icon = {
                         Icon(
-                            Icons.Default.Error,
+                            Error,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(48.dp)
                         )
                     },
                     title = { Text("SOS Failed") },
-                    text = { Text((sosState as SOSState.Error).message) },
+                    text = { Text(currentSosState.message) },
                     confirmButton = {
                         TextButton(onClick = { showConfirmationDialog = false }) {
                             Text("OK")
@@ -540,7 +549,7 @@ fun FeatureCard(
                 )
             }
             Icon(
-                imageVector = Icons.Default.ChevronRight,
+                imageVector = ChevronRight,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -551,12 +560,13 @@ fun FeatureCard(
 @Composable
 private fun getStatusIcon(status: SOSStatus): ImageVector {
     return when (status) {
-        SOSStatus.IM_TRAPPED -> Icons.Default.Block
-        SOSStatus.IM_INJURED -> Icons.Default.LocalHospital
-        SOSStatus.I_NEED_HELP -> Icons.Default.Help
-        SOSStatus.IM_SAFE -> Icons.Default.CheckCircle
+        SOSStatus.IM_TRAPPED -> Block
+        SOSStatus.IM_INJURED -> LocalHospital
+        SOSStatus.I_NEED_HELP -> Help
+        SOSStatus.IM_SAFE -> CheckCircle
     }
 }
+
 @Composable
 private fun getStatusColor(status: SOSStatus): androidx.compose.ui.graphics.Color {
     return when (status) {

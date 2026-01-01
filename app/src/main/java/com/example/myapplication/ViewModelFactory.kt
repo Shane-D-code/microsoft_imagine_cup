@@ -4,17 +4,22 @@ import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.myapplication.data.UserPreferencesRepository
+import com.example.myapplication.data.UserRepository
 import com.example.myapplication.network.RetrofitClient
 import com.example.myapplication.viewmodel.AlertViewModel
 import com.example.myapplication.viewmodel.AuthViewModel
 import com.example.myapplication.viewmodel.IncidentViewModel
 import com.example.myapplication.viewmodel.OnboardingViewModel
+import com.example.myapplication.viewmodel.ReportIncidentViewModel
 import com.example.myapplication.viewmodel.SOSViewModel
 
 class ViewModelFactory(private val application: Application) : ViewModelProvider.Factory {
 
     private val userPreferencesRepository: UserPreferencesRepository
         get() = UserPreferencesRepository(application)
+
+    private val userRepository: UserRepository
+        get() = UserRepository(application)
 
     private val apiService
         get() = RetrofitClient.instance
@@ -31,6 +36,8 @@ class ViewModelFactory(private val application: Application) : ViewModelProvider
                 AlertViewModel() as T
             modelClass.isAssignableFrom(IncidentViewModel::class.java) ->
                 IncidentViewModel(apiService) as T
+            modelClass.isAssignableFrom(ReportIncidentViewModel::class.java) ->
+                ReportIncidentViewModel(application, apiService, userRepository) as T
             else -> throw IllegalArgumentException("Unknown ViewModel class: ${modelClass.name}")
         }
     }
